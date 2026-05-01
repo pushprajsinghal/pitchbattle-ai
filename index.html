@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>PitchBattle AI – Live Cricket × Block Breaker</title>
+  <meta name="description" content="2-player Block Breaker powered by live IPL events. Choose your side and battle!"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash-screen" class="screen active">
+  <div class="particles" id="particles"></div>
+  <div class="splash-content">
+    <div class="logo-wrapper">
+      <div class="logo-ring"></div>
+      <div class="logo-core">🏏</div>
+    </div>
+    <h1 class="splash-title">
+      <span class="t-pitch">Pitch</span><span class="t-battle">Battle</span><span class="t-ai"> AI</span>
+    </h1>
+    <p class="splash-tagline">Live Cricket × Block Breaker Madness</p>
+    <div class="feature-pills">
+      <span class="pill">⚡ Real IPL Events</span>
+      <span class="pill">🎮 2-Player Battle</span>
+      <span class="pill">🤖 AI Coach</span>
+    </div>
+    <button class="btn-primary glow" onclick="showScreen('team-select')">⚔️ START BATTLE</button>
+    <p class="splash-credit">GDG Hackathon 2026 🚀</p>
+  </div>
+</div>
+
+<!-- TEAM SELECT SCREEN -->
+<div id="team-select" class="screen">
+  
+  <!-- MULTIPLAYER CONNECT BOX -->
+  <div class="multiplayer-box">
+    <div class="mp-title">🌐 Play with Friend</div>
+    <div class="mp-row">
+      <input type="text" id="room-code" class="mp-input" placeholder="CODE" maxlength="4" />
+      <button class="btn-primary btn-sm" onclick="joinRoom()">JOIN</button>
+    </div>
+    <div class="mp-status" id="mp-status">Status: Offline</div>
+  </div>
+
+  <div class="ts-header">
+    <div class="live-badge">🔴 LIVE IPL</div>
+    <h2>Choose Your Battle Side</h2>
+    <div class="match-ticker" id="live-ticker">Fetching live match…</div>
+  </div>
+
+  <div class="ts-body">
+    <!-- P1 -->
+    <div class="player-card" id="p1-card">
+      <div class="ptag p1-tag">🎮 PLAYER 1 — Left Paddle</div>
+      <div class="side-btns">
+        <button class="side-btn" id="p1-bat" onclick="selectSide(1,'batting')">
+          <div class="sicon">🏏</div><div class="slabel">BATTING</div>
+          <ul class="seffects">
+            <li class="pos">6️⃣ SIX → Triple Ball</li>
+            <li class="neu">4️⃣ FOUR → Slow Ball</li>
+            <li class="neg">🔴 WICKET → Fast Ball</li>
+          </ul>
+        </button>
+        <button class="side-btn" id="p1-bowl" onclick="selectSide(1,'bowling')">
+          <div class="sicon">🎯</div><div class="slabel">BOWLING</div>
+          <ul class="seffects">
+            <li class="pos">🎯 WICKET → Triple Ball</li>
+            <li class="neu">⚫ DOT → Slow Ball</li>
+            <li class="neg">6️⃣ SIX → Fast Ball</li>
+          </ul>
+        </button>
+      </div>
+      <input type="text" id="p1-name" class="name-input" placeholder="Your name…" value="Player 1" maxlength="12"/>
+    </div>
+
+    <div class="vs-sep"><div class="vs-circle">VS</div></div>
+
+    <!-- P2 -->
+    <div class="player-card" id="p2-card">
+      <div class="ptag p2-tag">🎮 PLAYER 2 — Right Paddle</div>
+      <div class="side-btns">
+        <button class="side-btn" id="p2-bat" onclick="selectSide(2,'batting')">
+          <div class="sicon">🏏</div><div class="slabel">BATTING</div>
+          <ul class="seffects">
+            <li class="pos">6️⃣ SIX → Triple Ball</li>
+            <li class="neu">4️⃣ FOUR → Slow Ball</li>
+            <li class="neg">🔴 WICKET → Fast Ball</li>
+          </ul>
+        </button>
+        <button class="side-btn" id="p2-bowl" onclick="selectSide(2,'bowling')">
+          <div class="sicon">🎯</div><div class="slabel">BOWLING</div>
+          <ul class="seffects">
+            <li class="pos">🎯 WICKET → Triple Ball</li>
+            <li class="neu">⚫ DOT → Slow Ball</li>
+            <li class="neg">6️⃣ SIX → Fast Ball</li>
+          </ul>
+        </button>
+      </div>
+      <input type="text" id="p2-name" class="name-input" placeholder="Your name…" value="Player 2" maxlength="12"/>
+    </div>
+  </div>
+
+  <!-- Over Phase -->
+  <div class="over-section">
+    <h3>⚡ Select Over Phase <span class="over-hint">(Each used once — choose wisely!)</span></h3>
+    <div class="over-btns">
+      <button class="over-btn" id="ov-powerplay" onclick="selectOver('powerplay')">
+        <div class="ov-icon">⚡</div>
+        <div class="ov-name">POWERPLAY</div>
+        <div class="ov-range">Overs 1–6</div>
+        <div class="ov-desc">High scoring zone</div>
+      </button>
+      <button class="over-btn" id="ov-middle" onclick="selectOver('middle')">
+        <div class="ov-icon">⚖️</div>
+        <div class="ov-name">MIDDLE</div>
+        <div class="ov-range">Overs 7–15</div>
+        <div class="ov-desc">Strategy phase</div>
+      </button>
+      <button class="over-btn" id="ov-death" onclick="selectOver('death')">
+        <div class="ov-icon">💀</div>
+        <div class="ov-name">DEATH OVERS</div>
+        <div class="ov-range">Overs 16–20</div>
+        <div class="ov-desc">Maximum chaos</div>
+      </button>
+    </div>
+  </div>
+
+  <div class="ts-footer">
+    <button class="btn-sec" onclick="showScreen('splash-screen')">← Back</button>
+    <button class="btn-primary glow" id="btn-play" onclick="startGame()">⚔️ BATTLE!</button>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen" class="screen">
+  <div class="topbar">
+    <button class="tb-btn" onclick="pauseGame()">⏸ Pause</button>
+    <div class="tb-title">⚔️ PitchBattle AI</div>
+    <button class="tb-btn" onclick="confirmQuit()">🚪 Quit</button>
+  </div>
+
+  <div class="game-layout">
+    <!-- LEFT: AI Panel -->
+    <div class="side-panel left-panel">
+      <div class="panel-hdr">
+        <div class="ai-avatar"><div class="ai-pulse"></div>🤖</div>
+        <div><div class="panel-title">AI Coach</div><div class="ai-live">● LIVE</div></div>
+      </div>
+      <div class="live-box">
+        <div class="lb-teams" id="lb-teams">—</div>
+        <div class="lb-score" id="lb-score">--/--</div>
+        <div class="lb-event" id="lb-event">Waiting…</div>
+      </div>
+      <div class="ai-msgs" id="ai-msgs">
+        <div class="ai-bubble-wrap"><div class="ai-bubble">🤖 Match shuru hone wala hai! Strategy ready rakho! 🏏</div></div>
+      </div>
+      <div class="ai-row">
+        <input type="text" id="ai-input" class="ai-inp" placeholder="Ask AI Coach…" onkeydown="if(event.key==='Enter')sendAI()"/>
+        <button onclick="sendAI()" class="ai-send">➤</button>
+        <button onclick="toggleVoice()" class="ai-mic" id="ai-mic">🎙️</button>
+      </div>
+      <div class="effects-board">
+        <div class="eff-title">🎮 Active Effects</div>
+        <div class="eff-row"><span class="eff-name" id="eff-p1-name">P1</span><span class="eff-badge" id="eff-p1">Normal</span></div>
+        <div class="eff-row"><span class="eff-name" id="eff-p2-name">P2</span><span class="eff-badge" id="eff-p2">Normal</span></div>
+      </div>
+    </div>
+
+    <!-- CENTER: Canvas -->
+    <div class="game-center">
+      <div class="scoreboard">
+        <div class="sb-player p1-sb">
+          <div class="sb-name" id="sb-p1">P1</div>
+          <div class="sb-score" id="sc-p1">0</div>
+          <div class="sb-side" id="sd-p1">—</div>
+        </div>
+        <div class="sb-mid">
+          <div class="sb-phase" id="sb-phase">—</div>
+          <div class="sb-timer" id="sb-timer">10:00</div>
+          <div class="sb-evt" id="sb-evt">🏏 LIVE</div>
+        </div>
+        <div class="sb-player p2-sb">
+          <div class="sb-name" id="sb-p2">P2</div>
+          <div class="sb-score" id="sc-p2">0</div>
+          <div class="sb-side" id="sd-p2">—</div>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="gameCanvas"></canvas>
+        <div class="event-flash" id="event-flash">
+          <div class="fl-icon" id="fl-icon">🏏</div>
+          <div class="fl-text" id="fl-text">SIX!</div>
+        </div>
+        <div class="countdown-ov" id="countdown-ov">
+          <div class="cd-num" id="cd-num">3</div>
+        </div>
+        <div class="pause-ov" id="pause-ov" style="display:none">
+          <div class="pu-icon">⏸️</div>
+          <div class="pu-txt">PAUSED</div>
+          <button class="btn-primary" onclick="resumeGame()">▶ Resume</button>
+        </div>
+      </div>
+      <div class="ctrl-hint">🎮 P1: <kbd>W</kbd><kbd>S</kbd> &nbsp;|&nbsp; P2: <kbd>↑</kbd><kbd>↓</kbd> &nbsp;|&nbsp; <kbd>P</kbd> Pause</div>
+    </div>
+
+    <!-- RIGHT: Chat Panel -->
+    <div class="side-panel right-panel">
+      <div class="panel-hdr">
+        <div class="chat-icon">💬</div>
+        <div><div class="panel-title">Dost Chat</div><div class="chat-online">● Online</div></div>
+        <button class="bomb-btn" onclick="emojiBomb()" title="Emoji Bomb!">💥</button>
+      </div>
+      <div class="chat-msgs" id="chat-msgs">
+        <div class="chat-sys">🎮 Game shuru! Bhai ko taunt karo!</div>
+      </div>
+      <div class="emoji-bar">
+        <button onclick="quickEmoji('😂')">😂</button>
+        <button onclick="quickEmoji('🔥')">🔥</button>
+        <button onclick="quickEmoji('💀')">💀</button>
+        <button onclick="quickEmoji('😎')">😎</button>
+        <button onclick="quickEmoji('🤩')">🤩</button>
+        <button onclick="quickEmoji('😰')">😰</button>
+        <button onclick="quickEmoji('👑')">👑</button>
+        <button onclick="quickEmoji('🎯')">🎯</button>
+      </div>
+      <div class="chat-row">
+        <select id="chat-who" class="chat-who">
+          <option value="1">P1</option>
+          <option value="2">P2</option>
+        </select>
+        <input type="text" id="chat-inp" class="chat-inp" placeholder="Taunt karo yaar…" onkeydown="if(event.key==='Enter')sendChat()"/>
+        <button onclick="autoRoastFriend()" class="chat-send" style="background:var(--danger);" title="AI Auto Roast Generator">🔥</button>
+        <button onclick="sendChat()" class="chat-send">➤</button>
+      </div>
+      <div class="ev-feed-box">
+        <div class="ev-title">📡 Match Events</div>
+        <div class="ev-feed" id="ev-feed"><div class="ev-item">Waiting…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME OVER SCREEN -->
+<div id="game-over" class="screen">
+  <div class="go-wrap">
+    <div class="go-trophy" id="go-trophy">🏆</div>
+    <h2 class="go-winner" id="go-winner">Player 1 Wins!</h2>
+    <div class="go-scores">
+      <div class="go-card"><div class="go-nm" id="go-p1n">P1</div><div class="go-sc" id="go-p1s">0</div><div class="go-lbl">Blocks</div></div>
+      <div class="go-vs">VS</div>
+      <div class="go-card"><div class="go-nm" id="go-p2n">P2</div><div class="go-sc" id="go-p2s">0</div><div class="go-lbl">Blocks</div></div>
+    </div>
+    <div class="go-stats" id="go-stats"></div>
+    <div class="go-acts">
+      <button class="btn-primary glow" onclick="playAgain()">🔄 Play Again</button>
+      <button class="btn-sec" onclick="showScreen('splash-screen')">🏠 Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modals & Overlays -->
+<div class="modal-ov" id="quit-modal" style="display:none">
+  <div class="modal-box">
+    <h3>Quit Battle? 😢</h3>
+    <p>Sach mein quit karna hai?</p>
+    <div class="modal-acts">
+      <button class="btn-sec" onclick="closeModal('quit-modal')">❌ Nahi</button>
+      <button class="btn-danger" onclick="quitGame()">✅ Haan</button>
+    </div>
+  </div>
+</div>
+<div class="emoji-bomb-ov" id="emoji-bomb-ov"></div>
+<div class="toast" id="toast"></div>
+
+<script src="game.js"></script>
+</body>
+</html>
